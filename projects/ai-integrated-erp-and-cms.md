@@ -85,8 +85,12 @@ This ensured proprietary data was not retained by third-party providers or used 
 - To stop malformed or hallucinated model responses from corrupting case records, every AI-generated output passed through strict Pydantic runtime validation before being saved to the CMS. 
 - For client-facing reports and complex case updates, the workflow included a lightweight human-in-the-loop review step, letting specialists quickly sign off on the AI-drafted summary to verify technical accuracy before anything was shared externally.
 
-#### Automated Testing
-I built unit and integration suites in `pytest` using mocked responses for Salesforce, Sage, and Bedrock to test edge cases and retry logic without hitting live APIs, paired with Playwright end-to-end tests covering the main operational workflows.
+#### Automated Testing & AI Evaluation
+Because LLM outputs are non-deterministic, standard pass/fail unit tests were not enough on their own. The testing strategy combined traditional software checks with automated AI evaluations:
+
+- **Deterministic Plumbing (`pytest`)**: Unit and integration tests mocked Salesforce, Sage, and Bedrock responses to verify retry logic, error handling, and strict Pydantic schema enforcement without hitting live APIs.
+- **Golden Dataset & LLM-as-a-Judge Evals**: Curated a benchmark set of real historical case notes paired with specialist-approved summaries. Automated eval runs scored new prompts and model updates against this baseline—using a separate evaluator LLM to check for factual faithfulness (ensuring the summary did not invent figures or eligibility claims absent from the source notes) and retrieval accuracy in `pgvector`.
+- **Role-Based E2E Flows (Playwright)**: Focused end-to-end browser tests on access boundaries and human-in-the-loop sign-off workflows, verifying that account managers could only view approved client summaries rather than raw internal working notes.
 
 ---
 
