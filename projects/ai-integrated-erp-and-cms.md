@@ -42,9 +42,12 @@ To achieve this:
 - Whenever a specialist updates a case, an asynchronous worker chunks the notes and stores embeddings in `pgvector`. 
 - Account managers can then query an internal assistant that pulls the latest case status alongside regulatory guidelines via AWS Bedrock, generating accurate, client-ready summaries without exposing raw internal working notes.
 - Using semantic vector search rather than standard keyword matching was essential because specialists and clients rarely use the same vocabulary.
-##### Example use case:
-if a client rings up asking about eligibility for *"fixing a warehouse roof and putting in new heating,"* a traditional text search misses specialist notes logged as *"structural thermal envelope remediation and HVAC plant installation."* 
+- The same `pgvector` index also powers a precedent search for specialists, allowing them to query anonymised, approved historical claims to find similar technical edge cases across past engagements while maintaining strict client confidentiality.
+  
+##### Example use case
+If a client rings up asking about eligibility for *"fixing a warehouse roof and putting in new heating,"* a traditional text search misses specialist notes logged as *"structural thermal envelope remediation and HVAC plant installation."* 
 By comparing vector embeddings, `pgvector` matches the underlying meaning, retrieves both the relevant specialist note and the corresponding policy guidance, and passes them to Bedrock to draft a clear response.
+
 
 #### Automated CMS & Report Drafting
 To cut down on repetitive admin, the internal CMS uses LLM pipelines with strict Pydantic schema validation to draft tailored client milestone reports, follow-up questionnaires, and retention proposals based on historical claim outcomes.
