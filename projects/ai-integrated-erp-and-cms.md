@@ -34,19 +34,20 @@ flowchart TD
     API <--> Salesforce[Salesforce CRM]
     API <--> Sage[Sage Accounting]
 ```
-AI-Driven Workflows & Automation
-1. Account Manager Co-Pilot (RAG Case Summaries)
-Technical specialists recorded dense, jargon-heavy assessment notes in the ERP, while account managers needed plain-English updates when clients called in.
+### AI-Driven Workflows & Automation
 
-Logic Flow: When a specialist updates a case, an asynchronous worker chunks the notes and stores embeddings in pgvector. Account managers query a built-in assistant that retrieves the latest case status and regulatory guidelines via AWS Bedrock, generating accurate, client-ready summaries without exposing raw internal working notes.
+#### Plain-English Client Summaries (RAG)
+Technical specialists recorded dense, jargon-heavy assessment notes in the ERP, whereas account managers needed straightforward updates when clients rang in. 
+To achieve this:
+- Whenever a specialist updates a case, an asynchronous worker chunks the notes and stores embeddings in `pgvector`. 
+- Account managers can then query an internal assistant that pulls the latest case status alongside regulatory guidelines via AWS Bedrock, generating accurate, client-ready summaries without exposing raw internal working notes.
 
-2. Automated Knowledge Base & CMS Drafting
+#### Automated CMS & Report Drafting
+To cut down on repetitive admin, the internal CMS uses LLM pipelines with strict Pydantic schema validation to draft tailored client milestone reports, follow-up questionnaires, and retention proposals based on historical claim outcomes.
 
-Structured Content Generation: The internal CMS uses LLM pipelines with strict Pydantic schema validation to draft tailored client milestone reports, follow-up questionnaires, and retention proposals based on historical claim outcomes.
-
-3. Retention & Collections Intelligence
-
-Pipeline Prioritisation: Cross-referencing Salesforce account activity with Sage payout schedules, the system flags high-value clients approaching renewal windows and automates staggered invoicing triggers once multi-year claims settle.
+#### Retention & Collections Tracking
+Because multi-year claims have long payout timelines, the platform cross-references Salesforce account activity with Sage payment schedules. 
+It flags high-value clients approaching renewal windows and triggers staggered invoicing workflows once claims settle.
 
 ```mermaid
 sequenceDiagram
@@ -67,16 +68,27 @@ sequenceDiagram
     API-->>AM: Display client-ready update
 ```
 
-Quality, Security & Compliance
-Data Isolation & Privacy: Enterprise endpoints on AWS Bedrock ensured zero client data retention or model training on proprietary financial records.
+### Quality, Security & Compliance
 
-Schema Guardrails: Enforced strict runtime validation on all AI-generated outputs before writing to the CMS or triggering client communications.
+#### Data Isolation & Privacy
+Because client financial and regulatory records are sensitive, all LLM calls were routed through private AWS Bedrock endpoints. 
+This ensured proprietary data was not retained by third-party providers or used for model training.
 
-Automated Testing: Built unit and integration test suites with pytest (mocking external Salesforce, Sage, and Bedrock responses) alongside Playwright E2E tests for core operational flows.
+#### Schema Guardrails & Human-in-the-Loop Validation
+- To stop malformed or hallucinated model responses from corrupting case records, every AI-generated output passed through strict Pydantic runtime validation before being saved to the CMS. 
+- For client-facing reports and complex case updates, the workflow included a lightweight human-in-the-loop review step, letting specialists quickly sign off on the AI-drafted summary to verify technical accuracy before anything was shared externally.
 
-Key Outcomes
-Replaced disconnected manual trackers with a single operational source of truth tailored to complex, variable case structures.
+#### Automated Testing
+I built unit and integration suites in `pytest` using mocked responses for Salesforce, Sage, and Bedrock to test edge cases and retry logic without hitting live APIs, paired with Playwright end-to-end tests covering the main operational workflows.
 
-Cut account manager prep time before client calls by surfacing instant, plain-English summaries of specialist technical notes.
+---
 
-Streamlined multi-year invoicing and renewal tracking through automated Salesforce and Sage synchronisation.
+### Key Outcomes
+
+The platform replaced disconnected manual spreadsheets with a single operational source of truth designed around complex, variable case structures. 
+
+Technical specialists saved significant time by logging assessments directly in the exact technical and legislative language required for regulatory submissions, rather than manually rewriting notes for non-technical colleagues. 
+
+Reviewing and approving the AI-generated summaries proved far quicker than drafting updates from scratch, while account managers cut their pre-call preparation time. 
+
+Automated Salesforce and Sage syncing kept multi-year invoicing and renewals on track.
