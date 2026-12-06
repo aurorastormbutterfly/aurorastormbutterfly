@@ -48,11 +48,11 @@ Structured Content Generation: The internal CMS uses LLM pipelines with strict P
 
 Pipeline Prioritisation: Cross-referencing Salesforce account activity with Sage payout schedules, the system flags high-value clients approaching renewal windows and automates staggered invoicing triggers once multi-year claims settle.
 
-```
+```mermaid
 sequenceDiagram
     participant Spec as Technical Specialist
     participant API as FastAPI Backend
-    participant DB as PostgreSQL / pgvector
+    participant DB as "PostgreSQL / pgvector"
     participant Bedrock as AWS Bedrock
     participant AM as Account Manager
 
